@@ -1,0 +1,103 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Live Grid";
+    var colClass = Model.Columns switch
+    {
+        1 => "col-12",
+        3 => "col-12 col-md-6 col-xl-4",
+        4 => "col-12 col-md-6 col-xl-3",
+        _ => "col-12 col-md-6"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Live Grid</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge @(Model.Go2Rtc.Online ? "text-bg-success" : "text-bg-warning")">go2rtc @(Model.Go2Rtc.Online ? "online" : "offline")</span>
+            <span class="badge @(Model.FfmpegAvailable ? "text-bg-success" : "text-bg-secondary")">ffmpeg @(Model.FfmpegAvailable ? "ready" : "missing")</span>
+            @if (Model.DemoModeEnabled)
+            {
+                <span class="badge text-bg-info">Demo mode on</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="get" class="d-flex gap-2">
+            <select class="form-select form-select-sm" name="group" onchange="this.form.submit()">
+                <option value="">All groups</option>
+                @foreach (var group in Model.Groups)
+                {
+                    if (group == Model.SelectedGroup)
+                    {
+                        <option value="@group" selected>@group</option>
+                    }
+                    else
+                    {
+                        <option value="@group">@group</option>
+                    }
+                }
+            </select>
+            <input type="hidden" name="columns" value="@Model.Columns" />
+        </form>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Columns">
+            @for (var i = 1; i <= 4; i++)
+            {
+                <a class="btn @(Model.Columns == i ? "btn-primary" : "btn-outline-secondary")"
+                   asp-action="Index" asp-route-group="@Model.SelectedGroup" asp-route-columns="@i">@i</a>
+            }
+        </div>
+        <a class="btn btn-sm btn-outline-light" asp-controller="Cameras" asp-action="Create">Add camera</a>
+    </div>
+</div>
+
+@if (!Model.Go2Rtc.Online)
+{
+    <div class="alert alert-warning">
+        go2rtc is not reachable at <code>@Model.Go2Rtc.BaseUrl</code>. Real RTSP cameras need go2rtc for in-browser playback.
+        The built-in demo camera still works. Open <a asp-controller="Settings" asp-action="Index">Settings</a> to update the URL.
+    </div>
+}
+
+@if (Model.Cameras.Count == 0)
+{
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">No cameras yet</h2>
+            <p class="mb-3">Add a Thingino or Wyze RTSP camera, or enable the demo camera in Settings to exercise the UI offline.</p>
+            <a class="btn btn-primary" asp-controller="Cameras" asp-action="Create">Add your first camera</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3" id="camera-grid">
+        @foreach (var camera in Model.Cameras)
+        {
+            <div class="@colClass">
+                <div class="card camera-tile h-100" data-camera-id="@camera.Id">
+                    <a class="camera-preview" href="/live/@camera.Id">
+                        <img src="/stream/@camera.Id/mjpeg" alt="@camera.Name live preview" />
+                    </a>
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <a class="stretched-link text-decoration-none" href="/live/@camera.Id">@camera.Name</a>
+                                <div class="small text-secondary">@(string.IsNullOrWhiteSpace(camera.Group) ? "Ungrouped" : camera.Group)</div>
+                            </div>
+                            <span class="badge status-badge @(camera.IsDemo ? "text-bg-success" : "text-bg-secondary")" data-status-for="@camera.Id">@(camera.IsDemo ? "online" : "checking")</span>
+                        </div>
+                        <form asp-controller="Cameras" asp-action="Snapshot" asp-route-id="@camera.Id" method="post" class="mt-2 snapshot-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-info position-relative" style="z-index:2">Snapshot</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

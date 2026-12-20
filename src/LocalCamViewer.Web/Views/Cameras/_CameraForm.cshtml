@@ -1,0 +1,82 @@
+@model CameraFormModel
+
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post" class="camera-form" id="camera-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="IsDemo" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @if (!Model.IsDemo)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">Quick-fill presets</h2>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label" for="preset-ip">Camera LAN IP</label>
+                        <input class="form-control" id="preset-ip" placeholder="192.168.1.50" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="preset-user">Username</label>
+                        <input class="form-control" id="preset-user" value="thingino" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="preset-pass">Password</label>
+                        <input class="form-control" id="preset-pass" type="password" />
+                    </div>
+                    <div class="col-md-5 d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-info" id="preset-thingino">Thingino Wyze v3</button>
+                        <button type="button" class="btn btn-outline-secondary" id="preset-wyze">Wyze official RTSP</button>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0 mt-2">Thingino fills <code>rtsp://user:pass@@IP:554/ch0</code> and <code>/ch1</code>. Wyze official fills <code>rtsp://user:pass@@IP/live</code>.</p>
+            </div>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Group" class="form-label"></label>
+            <input asp-for="Group" class="form-control" placeholder="Garage, Porch, Shop" />
+            <span asp-validation-for="Group" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="PrimaryRtspUrl" class="form-label"></label>
+            <input asp-for="PrimaryRtspUrl" class="form-control" readonly="@Model.IsDemo" />
+            <span asp-validation-for="PrimaryRtspUrl" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="SubstreamRtspUrl" class="form-label"></label>
+            <input asp-for="SubstreamRtspUrl" class="form-control" readonly="@Model.IsDemo" />
+        </div>
+        <div class="col-12">
+            <label asp-for="SnapshotUrl" class="form-label"></label>
+            <input asp-for="SnapshotUrl" class="form-control" placeholder="Optional HTTP JPEG snapshot URL" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="SortOrder" class="form-label"></label>
+            <input asp-for="SortOrder" class="form-control" />
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="Enabled" class="form-check-input" />
+                <label asp-for="Enabled" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Save</button>
+        @if (!Model.IsDemo)
+        {
+            <button type="button" class="btn btn-outline-info" id="test-connection">Test connection</button>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+    <div id="test-result" class="mt-2 small"></div>
+</form>

@@ -1,0 +1,10 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/App_Data/*.db
+**/App_Data/media
+data
+tests
+docs
+*.md

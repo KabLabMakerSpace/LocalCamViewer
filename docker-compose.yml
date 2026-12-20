@@ -1,0 +1,28 @@
+services:
+  go2rtc:
+    image: alexxit/go2rtc:1.11.0
+    container_name: localcamviewer-go2rtc
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./docker/go2rtc.yaml:/config/go2rtc.yaml:ro
+    environment:
+      - TZ=UTC
+
+  app:
+    build: .
+    container_name: localcamviewer
+    restart: unless-stopped
+    ports:
+      - "5080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      LocalCam__Go2RtcBaseUrl: http://host.docker.internal:1984
+      LocalCam__DatabasePath: /app/App_Data/localcamviewer.db
+      LocalCam__MediaRoot: /app/App_Data/media
+    volumes:
+      - ./data/app:/app/App_Data
+    depends_on:
+      - go2rtc

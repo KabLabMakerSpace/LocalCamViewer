@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LocalCamViewer.Core/LocalCamViewer.Core.csproj" />
+    <Project Path="src/LocalCamViewer.Web/LocalCamViewer.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LocalCamViewer.Tests/LocalCamViewer.Tests.csproj" />
+  </Folder>
+</Solution>

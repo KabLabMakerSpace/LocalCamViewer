@@ -1,0 +1,39 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<h1 class="h3 mb-3">Settings</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="badge @(Model.Go2RtcOnline ? "text-bg-success" : "text-bg-warning")">go2rtc @(Model.Go2RtcOnline ? "online" : "offline")</span>
+    <span class="badge @(Model.FfmpegAvailable ? "text-bg-success" : "text-bg-secondary")">ffmpeg @(Model.FfmpegAvailable ? "ready" : "missing")</span>
+</div>
+
+<form asp-action="Index" method="post" class="col-lg-8">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Go2RtcBaseUrl" class="form-label"></label>
+        <input asp-for="Go2RtcBaseUrl" class="form-control" />
+        <div class="form-text">Default is http://localhost:1984. With the included Docker Compose file, use http://host.docker.internal:1984.</div>
+        <span asp-validation-for="Go2RtcBaseUrl" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MediaRoot" class="form-label"></label>
+        <input asp-for="MediaRoot" class="form-control" />
+        <div class="form-text">Snapshots are stored in <code>snapshots/</code> and clips in <code>clips/</code> under this folder.</div>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="DemoModeEnabled" class="form-check-input" />
+        <label asp-for="DemoModeEnabled" class="form-check-label"></label>
+        <div class="form-text">Shows a synthetic local test-pattern camera so you can verify the UI before adding real hardware.</div>
+    </div>
+    <p class="small text-secondary">SQLite database: <code>@Model.DatabasePath</code></p>
+    <button type="submit" class="btn btn-primary">Save settings</button>
+</form>
+
+<form asp-action="Sync" method="post" class="mt-3">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-outline-info">Sync streams to go2rtc now</button>
+</form>

@@ -1,0 +1,51 @@
+@model IReadOnlyList<Camera>
+@{
+    ViewData["Title"] = "Cameras";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Cameras</h1>
+    <a class="btn btn-primary" asp-action="Create">Add camera</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-dark table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Group</th>
+                <th>Primary RTSP</th>
+                <th>Enabled</th>
+                <th>Order</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var camera in Model)
+        {
+            <tr>
+                <td>
+                    @camera.Name
+                    @if (camera.IsDemo)
+                    {
+                        <span class="badge text-bg-info">demo</span>
+                    }
+                </td>
+                <td>@camera.Group</td>
+                <td><code>@RtspUrlMasker.Mask(camera.PrimaryRtspUrl)</code></td>
+                <td>@(camera.Enabled ? "Yes" : "No")</td>
+                <td>@camera.SortOrder</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-light" href="/live/@camera.Id">View</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@camera.Id">Edit</a>
+                    <form asp-action="Test" asp-route-id="@camera.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-info" type="submit">Test</button>
+                    </form>
+                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@camera.Id">Delete</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

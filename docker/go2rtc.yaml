@@ -1,0 +1,31 @@
+# Default go2rtc config for LocalCamViewer.
+# The app also writes App_Data/go2rtc.yaml and syncs streams over the HTTP API.
+api:
+  listen: ":1984"
+  origin: "*"
+
+rtsp:
+  listen: ":8554"
+
+webrtc:
+  listen: ":8555"
+
+streams:
+  demo:
+    - ffmpeg:virtual?video=testsrc#video=h264
+  cam-2:
+    - rtsp://thingino:secret123@192.168.1.50:554/ch0
+  cam-2-sub:
+    - rtsp://thingino:secret123@192.168.1.50:554/ch1
+  cam-3:
+    - rtsp://thingino:secret123@192.168.1.50:554/ch0
+  cam-3-sub:
+    - rtsp://thingino:secret123@192.168.1.50:554/ch1
+  cam-4:
+    - rtsp://thingino:secret123@192.168.1.50/live
+  cam-5:
+    - rtsp://thingino:secret123@192.168.1.88:554/ch0
+  cam-6:
+    - rtsp://thingino:secret123@192.168.1.60:554/ch0
+  cam-6-sub:
+    - rtsp://thingino:secret123@192.168.1.60:554/ch1

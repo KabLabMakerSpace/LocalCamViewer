@@ -1,0 +1,12 @@
+@model Camera
+@{
+    ViewData["Title"] = "Delete camera";
+}
+<h1 class="h3">Delete camera</h1>
+<p>Remove <strong>@Model.Name</strong> (<code>@RtspUrlMasker.Mask(Model.PrimaryRtspUrl)</code>) from LocalCamViewer?</p>
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+</form>
