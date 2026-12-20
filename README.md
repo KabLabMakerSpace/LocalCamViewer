@@ -52,7 +52,9 @@ dotnet run
 
 Open [http://localhost:5080](http://localhost:5080). The first launch creates `App_Data/localcamviewer.db`, seeds the demo camera, and writes `App_Data/go2rtc.yaml`.
 
-Use the demo camera to verify the grid, live view, snapshots, and gallery. Then add a real camera from **Cameras → Add camera**.
+Use the demo camera to verify the grid, live view, snapshots, and gallery. Then follow the built-in **Setup Guide** in the web UI, or [docs/camera-setup-guide.md](docs/camera-setup-guide.md), and add a real camera from **Cameras → Add camera**.
+
+**New camera from scratch?** Start with [docs/camera-setup-guide.md](docs/camera-setup-guide.md). It covers LAN setup, RTSP URLs, go2rtc, adding the camera, and quick troubleshooting. The same walkthrough is on the **Setup Guide** page in the app.
 
 ### 3. Optional: install ffmpeg
 
@@ -144,7 +146,7 @@ When cameras are added, edited, or deleted, LocalCamViewer:
 | Thingino (Wyze v3) | `rtsp://user:pass@<ip>:554/ch0` | `rtsp://user:pass@<ip>:554/ch1` |
 | Wyze official RTSP | `rtsp://user:pass@<ip>/live` | usually none |
 
-See [docs/thingino-wyze-v3-setup.md](docs/thingino-wyze-v3-setup.md) for flashing a Wyze Cam v3 with Thingino and adding it here.
+Start with the beginner walkthrough in [docs/camera-setup-guide.md](docs/camera-setup-guide.md), or open **Setup Guide** in the web UI. See [docs/thingino-wyze-v3-setup.md](docs/thingino-wyze-v3-setup.md) for flashing a Wyze Cam v3 with Thingino and adding it here.
 
 ## Solution layout
 

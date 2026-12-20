@@ -1,0 +1,177 @@
+@{
+    ViewData["Title"] = "Setup Guide";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Camera setup guide</h1>
+        <p class="text-secondary mb-0">Five short steps to put a local camera on your LAN and show it in LocalCamViewer. This page works offline.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-light" asp-controller="Settings" asp-action="Index">Open Settings</a>
+        <a class="btn btn-primary" asp-controller="Cameras" asp-action="Create">Add camera</a>
+    </div>
+</div>
+
+<div class="row g-3 setup-guide">
+    <div class="col-12">
+        <section class="card setup-step" id="step-1">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="setup-step-num">1</span>
+                    <h2 class="h5 mb-0">Get the camera on your local network</h2>
+                </div>
+                <ol class="mb-0">
+                    <li>Connect the camera to <strong>2.4 GHz Wi-Fi</strong> or <strong>Ethernet</strong> on the same LAN as this computer. Many small cameras cannot use 5 GHz.</li>
+                    <li>Find the camera’s LAN IP from your router’s <strong>DHCP client list</strong>, <strong>mDNS</strong> (for example <code>thingino.local</code>), or a <strong>LAN scan</strong> such as <code>nmap -sn 192.168.1.0/24</code>.</li>
+                    <li>Add a router <strong>DHCP reservation</strong> so the IP does not change. LocalCamViewer stores the RTSP URL, and a new IP would break the stream.</li>
+                </ol>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12">
+        <section class="card setup-step" id="step-2">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="setup-step-num">2</span>
+                    <h2 class="h5 mb-0">Enable RTSP on the camera</h2>
+                </div>
+                <p>RTSP is the local video stream this app reads. Enable it on the camera, then copy the URL that matches your firmware.</p>
+
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <div class="setup-preset h-100">
+                            <h3 class="h6">Wyze Cam v3 with Thingino</h3>
+                            <p class="small text-secondary">Recommended for 100% offline use. Flash with the Thingino microSD steps in the project docs, then enable RTSP in the Thingino UI.</p>
+                            <div class="setup-copy-row">
+                                <div class="small text-secondary">Main</div>
+                                <code class="setup-url">rtsp://&lt;user&gt;:&lt;pass&gt;@@&lt;ip&gt;:554/ch0</code>
+                                <button type="button" class="btn btn-sm btn-outline-info copy-rtsp" data-copy="rtsp://<user>:<pass>@@<ip>:554/ch0">Copy</button>
+                            </div>
+                            <div class="setup-copy-row">
+                                <div class="small text-secondary">Substream</div>
+                                <code class="setup-url">rtsp://&lt;user&gt;:&lt;pass&gt;@@&lt;ip&gt;:554/ch1</code>
+                                <button type="button" class="btn btn-sm btn-outline-info copy-rtsp" data-copy="rtsp://<user>:<pass>@@<ip>:554/ch1">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="setup-preset h-100">
+                            <h3 class="h6">Wyze official RTSP</h3>
+                            <p class="small text-secondary">Enable RTSP in the vendor app and set an RTSP username and password. This path still uses Wyze software. Prefer Thingino for a fully offline camera.</p>
+                            <div class="setup-copy-row">
+                                <div class="small text-secondary">Main</div>
+                                <code class="setup-url">rtsp://&lt;user&gt;:&lt;pass&gt;@@&lt;ip&gt;/live</code>
+                                <button type="button" class="btn btn-sm btn-outline-info copy-rtsp" data-copy="rtsp://<user>:<pass>@@<ip>/live">Copy</button>
+                            </div>
+                            <p class="small text-secondary mb-0">Substream: usually none.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="setup-preset h-100">
+                            <h3 class="h6">Generic RTSP / ONVIF</h3>
+                            <p class="small text-secondary">Reolink, Amcrest, Tapo, Hikvision, and similar cameras.</p>
+                            <ol class="small mb-2">
+                                <li>Open the camera’s local settings.</li>
+                                <li>Enable RTSP (and ONVIF if listed).</li>
+                                <li>Create a camera username and password.</li>
+                                <li>Copy the RTSP URL the camera shows.</li>
+                            </ol>
+                            <div class="setup-copy-row mb-0">
+                                <div class="small text-secondary">Typical shape</div>
+                                <code class="setup-url">rtsp://&lt;user&gt;:&lt;pass&gt;@@&lt;ip&gt;:554/&lt;path&gt;</code>
+                                <button type="button" class="btn btn-sm btn-outline-info copy-rtsp" data-copy="rtsp://<user>:<pass>@@<ip>:554/<path>">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12">
+        <section class="card setup-step" id="step-3">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="setup-step-num">3</span>
+                    <h2 class="h5 mb-0">Verify go2rtc is running</h2>
+                </div>
+                <p>The browser cannot play RTSP by itself. LocalCamViewer sends camera streams through a local go2rtc process.</p>
+                <ol>
+                    <li>Start go2rtc on this machine if it is not already running.</li>
+                    <li>Open <a asp-controller="Settings" asp-action="Index">Settings</a> and confirm go2rtc is reachable at <code>http://localhost:1984</code> or the URL you configured.</li>
+                    <li>If Settings shows go2rtc offline, start go2rtc, then use <strong>Sync streams to go2rtc now</strong>.</li>
+                </ol>
+                <a class="btn btn-sm btn-outline-light" asp-controller="Settings" asp-action="Index">Open Settings</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12">
+        <section class="card setup-step" id="step-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="setup-step-num">4</span>
+                    <h2 class="h5 mb-0">Add and test the camera in LocalCamViewer</h2>
+                </div>
+                <ol>
+                    <li>Open <a asp-controller="Cameras" asp-action="Create">Cameras → Add camera</a>.</li>
+                    <li>Enter a name, group, camera LAN IP, username, and password.</li>
+                    <li>Pick a preset, or paste custom RTSP URLs into the primary and substream fields.</li>
+                    <li>Click <strong>Test connection</strong>, then <strong>Save</strong>.</li>
+                    <li>Open the <a asp-controller="Home" asp-action="Index">Live Grid</a> and confirm the camera appears with a preview.</li>
+                </ol>
+                <p class="mb-3">On busy Wi-Fi, or on a Raspberry Pi dashboard with several cameras, choose the <strong>substream</strong> for the grid. Open a single camera when you need the main stream.</p>
+                <a class="btn btn-sm btn-primary" asp-controller="Cameras" asp-action="Create">Add camera</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12">
+        <section class="card setup-step" id="step-5">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="setup-step-num">5</span>
+                    <h2 class="h5 mb-0">Quick troubleshooting</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Symptom</th>
+                                <th>What to check</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Blank feed</td>
+                                <td>Confirm go2rtc is online in Settings. Open the camera URL in VLC on the same LAN. Prefer the substream if Wi-Fi is congested.</td>
+                            </tr>
+                            <tr>
+                                <td>Wrong password / 401</td>
+                                <td>Re-enter the camera RTSP username and password. Thingino credentials are the ones you set in Thingino.</td>
+                            </tr>
+                            <tr>
+                                <td>Port 554 blocked or wrong IP</td>
+                                <td>Ping the reserved IP. Confirm this computer can reach <code>&lt;ip&gt;:554</code>. Guest Wi-Fi and client isolation often block camera ports.</td>
+                            </tr>
+                            <tr>
+                                <td>go2rtc offline</td>
+                                <td>Start go2rtc, then confirm <code>http://localhost:1984</code> or your configured URL loads. Update the URL in Settings if go2rtc runs on another host.</td>
+                            </tr>
+                            <tr>
+                                <td>Clip recording unavailable</td>
+                                <td>Install optional <code>ffmpeg</code> and put it on <code>PATH</code>. Live view still works without it.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/setup-guide.js" asp-append-version="true"></script>
+}

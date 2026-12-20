@@ -18,6 +18,7 @@ public class MvcEndpointTests : IClassFixture<LocalCamViewerFactory>
     [InlineData("/Cameras/Create")]
     [InlineData("/Gallery")]
     [InlineData("/Settings")]
+    [InlineData("/SetupGuide")]
     [InlineData("/health")]
     public async Task Get_endpoints_return_success(string path)
     {
@@ -35,6 +36,45 @@ public class MvcEndpointTests : IClassFixture<LocalCamViewerFactory>
         Assert.Contains("Live Grid", html);
         Assert.DoesNotContain("cdn.jsdelivr", html);
         Assert.DoesNotContain("fonts.googleapis", html);
+        Assert.Contains("Setup Guide", html);
+    }
+
+    [Fact]
+    public async Task Setup_guide_returns_steps_rtsp_examples_and_no_cdn()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/SetupGuide");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Get the camera on your local network", html);
+        Assert.Contains("Enable RTSP on the camera", html);
+        Assert.Contains("Verify go2rtc is running", html);
+        Assert.Contains("Add and test the camera in LocalCamViewer", html);
+        Assert.Contains("Quick troubleshooting", html);
+        Assert.Contains("rtsp://&lt;user&gt;:&lt;pass&gt;@&lt;ip&gt;:554/ch0", html);
+        Assert.Contains("rtsp://&lt;user&gt;:&lt;pass&gt;@&lt;ip&gt;:554/ch1", html);
+        Assert.Contains("rtsp://&lt;user&gt;:&lt;pass&gt;@&lt;ip&gt;/live", html);
+        Assert.Contains("Thingino", html);
+        Assert.Contains("Wyze official RTSP", html);
+        Assert.Contains("Generic RTSP", html);
+        Assert.Contains("/Settings", html);
+        Assert.Contains("/Cameras/Create", html);
+        Assert.DoesNotContain("cdn.jsdelivr", html);
+        Assert.DoesNotContain("fonts.googleapis", html);
+        Assert.DoesNotContain("unpkg.com", html);
+        Assert.DoesNotContain("cdnjs.cloudflare.com", html);
+        Assert.DoesNotContain("https://", html);
+    }
+
+    [Fact]
+    public async Task Cameras_pages_link_to_setup_guide()
+    {
+        var client = _factory.CreateClient();
+        var index = await client.GetStringAsync("/Cameras");
+        var create = await client.GetStringAsync("/Cameras/Create");
+        Assert.Contains("/SetupGuide", index);
+        Assert.Contains("/SetupGuide", create);
     }
 
     [Fact]

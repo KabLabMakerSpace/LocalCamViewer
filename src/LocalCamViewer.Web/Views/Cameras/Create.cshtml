@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = "Add camera";
 }
-<h1 class="h3 mb-3">Add camera</h1>
+<h1 class="h3 mb-1">Add camera</h1>
+<p class="small text-secondary mb-3">Need the camera IP or RTSP URL first? See the <a asp-controller="SetupGuide" asp-action="Index">Setup Guide</a>.</p>
 <partial name="_CameraForm" model="Model" />
 
 @section Scripts {
