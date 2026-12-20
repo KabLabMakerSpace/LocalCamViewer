@@ -95,5 +95,7 @@ code {
 }
 
 .setup-url {
-  flex: 1 1 12rem;
+  flex: 1 1 16rem;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
