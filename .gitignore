@@ -1,0 +1,21 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+artifacts/
+
+## App data
+**/App_Data/*.db
+**/App_Data/*.db-*
+**/App_Data/go2rtc.yaml
+**/App_Data/media/
+!**/App_Data/.gitkeep
+data/
+
+## OS
+.DS_Store
+Thumbs.db

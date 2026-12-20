@@ -1,0 +1,107 @@
+@model LiveViewModel
+@{
+    ViewData["Title"] = Model.Camera.Name;
+    var stream = Model.UseSubstream ? "sub" : "main";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Camera.Name</h1>
+        <div class="text-secondary">@(string.IsNullOrWhiteSpace(Model.Camera.Group) ? "Ungrouped" : Model.Camera.Group)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Back to grid</a>
+        <a class="btn btn-outline-light" asp-controller="Cameras" asp-action="Edit" asp-route-id="@Model.Camera.Id">Edit</a>
+    </div>
+</div>
+
+@if (!Model.Camera.IsDemo && !Model.Go2RtcOnline)
+{
+    <div class="alert alert-warning">go2rtc is offline. Start it to play this RTSP camera in the browser.</div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-9">
+        <div class="player-shell">
+            @if (Model.Camera.IsDemo)
+            {
+                <img class="live-player" src="/stream/@Model.Camera.Id/mjpeg?stream=@stream" alt="@Model.Camera.Name demo stream" />
+            }
+            else
+            {
+                <video-stream class="live-player" id="live-player" mode="webrtc,mse,mjpeg" media="video,audio"></video-stream>
+                <img class="live-player d-none" id="mjpeg-fallback" src="/stream/@Model.Camera.Id/mjpeg?stream=@stream" alt="@Model.Camera.Name" />
+            }
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">Stream</h2>
+                <div class="btn-group w-100 mb-3">
+                    <a class="btn @(Model.UseSubstream ? "btn-outline-secondary" : "btn-primary")" href="/live/@Model.Camera.Id?stream=main">Main</a>
+                    @if (!string.IsNullOrWhiteSpace(Model.Camera.SubstreamRtspUrl))
+                    {
+                        <a class="btn @(Model.UseSubstream ? "btn-primary" : "btn-outline-secondary")" href="/live/@Model.Camera.Id?stream=sub">Sub</a>
+                    }
+                </div>
+                <p class="small mb-1"><strong>Primary:</strong><br /><code>@RtspUrlMasker.Mask(Model.Camera.PrimaryRtspUrl)</code></p>
+                @if (!string.IsNullOrWhiteSpace(Model.Camera.SubstreamRtspUrl))
+                {
+                    <p class="small mb-0"><strong>Substream:</strong><br /><code>@RtspUrlMasker.Mask(Model.Camera.SubstreamRtspUrl)</code></p>
+                }
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-body d-grid gap-2">
+                <form method="post" action="/live/@Model.Camera.Id/snapshot?stream=@stream">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-info w-100" type="submit">Capture snapshot</button>
+                </form>
+                @if (Model.IsRecording)
+                {
+                    <form method="post" action="/live/@Model.Camera.Id/record/stop?stream=@stream">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-danger w-100" type="submit">Stop recording</button>
+                    </form>
+                }
+                else
+                {
+                    <form method="post" action="/live/@Model.Camera.Id/record/start?stream=@stream">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-outline-danger w-100" type="submit">Record clip</button>
+                    </form>
+                }
+                @if (!Model.FfmpegAvailable)
+                {
+                    <p class="small text-warning mb-0">ffmpeg is not installed. Clip recording is unavailable until you install it.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (!Model.Camera.IsDemo)
+    {
+        <script type="module" src="~/lib/go2rtc/video-stream.js"></script>
+        <script type="module">
+            const player = document.getElementById('live-player');
+            const fallback = document.getElementById('mjpeg-fallback');
+            const online = @(Model.Go2RtcOnline ? "true" : "false");
+            if (player && online) {
+                player.src = `/go2rtc/api/ws?src=@Model.StreamName`;
+                setTimeout(() => {
+                    const video = player.querySelector('video');
+                    if (!video || video.readyState < 2) {
+                        player.classList.add('d-none');
+                        fallback.classList.remove('d-none');
+                    }
+                }, 6000);
+            } else if (player && fallback) {
+                player.classList.add('d-none');
+                fallback.classList.remove('d-none');
+            }
+        </script>
+    }
+}
